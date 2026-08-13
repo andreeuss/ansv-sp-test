@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<!-- Visualizador portable v4.2 | Fecha de corte: 30 de junio de 2026 | Fuente: dataset sintético de demostración -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>SP-Test – Visualizador de Gestión Documental | Datos ficticios</title>
+<style>
+:root{
+  --navy:#12345b;--blue:#1f5d8f;--blue2:#2f78ad;--sky:#e8f2f9;--ink:#1f2937;
+  --muted:#667085;--line:#d7e1e8;--bg:#f4f7fa;--white:#fff;--green:#1f7a4d;
+  --green-bg:#eaf7ef;--red:#b42318;--red-bg:#fef0ef;--amber:#9a6700;--amber-bg:#fff7d6;
+  --created:#2176ae;--modified:#4c956c;--deleted:#d97706;
+  --shadow:0 8px 24px rgba(18,52,91,.08);--radius:14px
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{margin:0;overflow-x:hidden;background:var(--bg);color:var(--ink);font-family:Segoe UI,Roboto,Arial,sans-serif;line-height:1.45}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.header{
+  background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;padding:28px 28px 24px;
+  border-bottom:4px solid #7fb3d5
+}
+.header-inner{max-width:1480px;margin:auto;display:flex;justify-content:space-between;gap:24px;align-items:flex-start}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.82;font-weight:700}
+h1{font-size:clamp(26px,3vw,42px);line-height:1.08;margin:7px 0 8px}
+.subtitle{font-size:16px;max-width:900px;opacity:.92}
+.header-meta{display:grid;grid-template-columns:1fr;gap:8px;min-width:260px}
+.meta-box{background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);padding:10px 12px;border-radius:10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:#fff;color:var(--navy);padding:9px 13px;border-radius:9px;font-weight:650;display:inline-flex;gap:7px;align-items:center}
+.btn:hover{box-shadow:0 3px 10px rgba(18,52,91,.12);transform:translateY(-1px)}
+.btn.primary{background:var(--navy);color:#fff;border-color:var(--navy)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.35)}
+.nav{position:relative;z-index:50;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 3px 12px rgba(31,41,55,.05);transition:box-shadow .18s ease}.nav.is-fixed{position:fixed;top:0;left:0;right:0;z-index:1000;box-shadow:0 5px 18px rgba(18,52,91,.16)}.nav-spacer{display:none;height:0}.nav-spacer.is-active{display:block}
+.nav-inner{max-width:1480px;margin:auto;display:flex;gap:4px;overflow:auto;padding:7px 20px}
+.nav a{white-space:nowrap;text-decoration:none;padding:8px 11px;border-radius:8px;font-size:13px;font-weight:650;color:#425466}
+.nav a:hover{background:var(--sky);color:var(--navy)}
+.container{max-width:1480px;margin:auto;padding:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.filters{padding:17px;margin-bottom:18px}
+.filters-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.filters-title{font-size:16px;font-weight:750;color:var(--navy)}
+.filter-grid{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:10px}
+.field label{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 5px}
+.field select,.field input{width:100%;height:39px;padding:7px 9px;border:1px solid #cfd9e2;border-radius:8px;background:#fff;color:var(--ink)}
+.field.span2{grid-column:span 2}
+.filter-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap}
+.chip{background:var(--sky);color:var(--navy);padding:5px 9px;border-radius:999px;font-size:12px;font-weight:650}
+.result-count{font-weight:700;color:var(--navy)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}
+.kpi{padding:16px;position:relative;overflow:hidden;min-height:112px}
+.kpi:after{content:"";position:absolute;width:76px;height:76px;border-radius:50%;right:-22px;top:-18px;background:var(--sky)}
+.kpi-label{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:750}
+.kpi-value{font-size:31px;font-weight:800;color:var(--navy);margin-top:5px}
+.kpi-note{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.created{border-top:4px solid var(--created)}.kpi.modified{border-top:4px solid var(--modified)}
+.kpi.deleted{border-top:4px solid var(--deleted)}
+.section{scroll-margin-top:78px;margin-top:22px}
+.section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 11px}
+.section-head h2{font-size:23px;color:var(--navy);margin:0}
+.section-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.grid2{display:grid;grid-template-columns:1.35fr .65fr;gap:14px}
+.grid2.equal{grid-template-columns:1fr 1fr}
+.panel{padding:17px}
+.panel-title{font-size:15px;font-weight:800;color:var(--navy);margin:0 0 12px}
+.chart{min-height:310px;position:relative}
+.chart svg{width:100%;height:310px;overflow:visible}
+.chart-empty{display:flex;align-items:center;justify-content:center;color:var(--muted);height:280px}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;margin-top:6px}
+.legend-item{display:flex;align-items:center;gap:6px}
+.swatch{width:10px;height:10px;border-radius:2px}
+.donut-wrap{display:flex;gap:20px;align-items:center;min-height:280px}
+.donut{width:190px;height:190px;border-radius:50%;position:relative;flex:0 0 auto}
+.donut:after{content:"";position:absolute;inset:42px;background:#fff;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line)}
+.donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:2}
+.donut-center strong{font-size:27px;color:var(--navy)}
+.donut-center span{font-size:11px;color:var(--muted)}
+.donut-legend{display:grid;gap:10px;flex:1}
+.donut-row{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;font-size:13px}
+.donut-row strong{font-variant-numeric:tabular-nums}
+.narrative{padding:16px 17px;border-left:5px solid var(--blue2);background:#f8fbfd;margin-top:14px}
+.narrative strong{color:var(--navy)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.segmented{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.segmented button{border:0;border-right:1px solid var(--line);background:#fff;padding:7px 11px;color:#526170;font-weight:650}
+.segmented button:last-child{border-right:0}
+.segmented button.active{background:var(--navy);color:#fff}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12.5px}
+thead th{position:sticky;top:0;background:var(--navy);color:#fff;text-align:left;padding:10px 9px;font-weight:700;z-index:2;white-space:nowrap}
+tbody td{padding:9px;border-bottom:1px solid #e7edf2;vertical-align:top}
+tbody tr:nth-child(even){background:#fbfcfd}
+tbody tr:hover{background:#eef6fb}
+tfoot td{padding:10px;font-weight:800;background:var(--sky);border-top:2px solid var(--blue)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.center{text-align:center}
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:750;white-space:nowrap}
+.badge.Creado{background:#e8f3fb;color:#145a86}.badge.Modificado{background:#e7f5ec;color:#286140}
+.badge.Eliminado{background:#fff1dc;color:#995400}
+.badge.yes{background:var(--amber-bg);color:var(--amber)}
+.sortable{cursor:pointer;user-select:none}.sortable:hover{background:#214e77}
+.table-toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.pagination{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pagination button{border:1px solid var(--line);background:#fff;padding:6px 9px;border-radius:7px;color:var(--navy);font-weight:650}
+.pagination button:disabled{opacity:.4;cursor:not-allowed}
+.detail-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 7px;color:var(--navy);font-weight:700}
+.details-row td{background:#f8fbfd!important;padding:14px}
+.detail-grid{display:grid;grid-template-columns:repeat(4,minmax(170px,1fr));gap:10px}
+.detail-item{background:#fff;border:1px solid var(--line);padding:9px;border-radius:8px;overflow-wrap:anywhere}
+.detail-item label{display:block;font-size:10px;text-transform:uppercase;color:var(--muted);font-weight:750;margin-bottom:3px}
+.bar-list{display:grid;gap:9px}
+.bar-row{display:grid;grid-template-columns:minmax(170px,1.3fr) 3fr 60px;gap:10px;align-items:center;font-size:12px}
+.bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{height:18px;background:#eef2f5;border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;background:var(--blue2);border-radius:5px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+.footer{margin-top:32px;background:#e9eff4;border-top:1px solid var(--line);padding:20px;color:#526170;font-size:12px}
+.footer-inner{max-width:1480px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.hide{display:none!important}
+@media(max-width:1150px){.filter-grid{grid-template-columns:repeat(3,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}.grid2,.grid2.equal{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .header-inner{display:block}.header-meta{margin-top:16px}.container{padding:13px}.filter-grid{grid-template-columns:1fr}
+ .field.span2{grid-column:span 1}.kpi-grid{grid-template-columns:1fr 1fr}.kpi-value{font-size:25px}
+ .donut-wrap{flex-direction:column}.detail-grid{grid-template-columns:1fr} .bar-row{grid-template-columns:minmax(120px,1fr) 2fr 48px}.section-head{align-items:flex-start;flex-direction:column}
+}
+@media print{
+ @page{size:landscape;margin:10mm}
+ body{background:#fff;font-size:10pt}.header{background:#fff!important;color:#111;border-bottom:2px solid #333;padding:10px}
+ .header .actions,.nav,.filters,.no-print,.table-toolbar .pagination,.detail-btn{display:none!important}
+ .container{max-width:none;padding:8px}.card{box-shadow:none;border-color:#aaa;break-inside:avoid}
+ .section{break-before:auto}.grid2,.grid2.equal{grid-template-columns:1fr 1fr}.kpi-grid{grid-template-columns:repeat(4,1fr)}
+ thead th{position:static;background:#ddd!important;color:#111}.table-wrap{overflow:visible;border-color:#aaa}
+ table{font-size:8pt}.chart svg{height:240px}.chart{min-height:240px}
+ .footer{background:#fff;border-top:1px solid #aaa}
+}
+
+/* ===== Generador de informe institucional v3.0 ===== */
+.report-shell{padding:18px}
+.report-controls{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:10px;padding:14px;background:#f6f9fb;border:1px solid var(--line);border-radius:11px;margin-bottom:15px}
+.report-controls .actions-row{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.report-paper{background:#fff;border:1px solid #cad6df;border-radius:8px;padding:38px 46px;max-width:1050px;margin:0 auto;box-shadow:0 4px 18px rgba(18,52,91,.07)}
+.report-paper h3{font-size:18px;text-align:center;color:#111;margin:0 0 26px;text-transform:uppercase;letter-spacing:.015em}
+.report-paper p{font-family:Arial,sans-serif;font-size:14px;line-height:1.65;text-align:justify;margin:0 0 15px;color:#171717}
+.report-paper .report-period{font-weight:700;color:var(--navy)}
+.report-table-title{font-family:Arial,sans-serif;font-size:13px;font-weight:700;margin:20px 0 6px;color:#111}
+.report-table{width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:12.5px;margin-bottom:5px}
+.report-table th,.report-table td{border:1px solid #777;padding:7px 8px}
+.report-table th{background:#e8eef3;color:#111;position:static;text-align:left}
+.report-table td.num,.report-table th.num{text-align:right}
+.report-table tfoot td{background:#edf3f7;font-weight:700;border-top:2px solid #444}
+.report-source{font-family:Arial,sans-serif;font-size:11px;color:#444;margin:4px 0 17px}
+.report-highlight{background:#f4f8fb;border-left:4px solid var(--blue);padding:11px 13px;margin:14px 0 17px;font-family:Arial,sans-serif;font-size:13px}
+.report-empty{padding:25px;text-align:center;border:1px dashed var(--line);color:var(--muted);border-radius:9px}
+.report-footnote{font-family:Arial,sans-serif;font-size:11px;color:#555;border-top:1px solid #aaa;margin-top:24px;padding-top:9px}
+@media(max-width:850px){
+  .report-controls{grid-template-columns:1fr 1fr}
+  .report-paper{padding:24px 20px}
+}
+@media(max-width:520px){.report-controls{grid-template-columns:1fr}}
+@media print{
+ body.print-report-only > header,
+ body.print-report-only > nav,
+ body.print-report-only > footer,
+ body.print-report-only > main > :not(#informe-tipo){display:none!important}
+ body.print-report-only{background:#fff}
+ body.print-report-only main.container{padding:0;max-width:none}
+ body.print-report-only #informe-tipo{display:block!important;margin:0;scroll-margin:0}
+ body.print-report-only #informe-tipo .section-head,
+ body.print-report-only #informe-tipo .report-controls{display:none!important}
+ body.print-report-only #informe-tipo .card{border:0!important;box-shadow:none!important}
+ body.print-report-only .report-shell{padding:0}
+ body.print-report-only .report-paper{border:0;box-shadow:none;max-width:none;padding:4mm 6mm}
+ body.print-report-only .report-table{page-break-inside:avoid}
+ body.print-report-only .report-paper p{font-size:10.5pt}
+}
+
+
+/* ===== Versión 4.2: accesibilidad, responsive, impresión y consistencia ===== */
+:root{
+  --radius-xs:6px;--radius-sm:8px;--radius-md:10px;--radius-lg:14px;
+  --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:22px;
+  --control-height:40px;--focus:#ffbf47;--text-secondary:#526170;
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,.sort-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nav{position:relative}
+.nav:after{content:"";position:absolute;right:0;top:0;bottom:0;width:34px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff 82%);pointer-events:none;opacity:0}
+.nav-inner{scroll-behavior:smooth;padding-right:42px}
+.nav a{min-height:38px;display:inline-flex;align-items:center}
+.sortable{padding:0!important}
+.sort-btn{width:100%;min-height:40px;border:0;background:transparent;color:inherit;text-align:left;padding:10px 9px;font-weight:700;cursor:pointer;white-space:nowrap}
+.sort-btn:hover{background:#214e77}
+.detail-btn{min-width:36px;min-height:34px}
+.print-detail-note{display:none;padding:14px;border:1px dashed var(--line);border-radius:var(--radius-sm);background:#f8fbfd;color:var(--text-secondary)}
+.restricted-alert{grid-column:1/-1;background:var(--amber-bg);border:1px solid #e7c766;border-left:4px solid var(--amber);padding:9px 11px;border-radius:var(--radius-sm);font-weight:700;color:#6b4c00}
+.toast{position:fixed;right:20px;bottom:20px;z-index:200;max-width:360px;background:var(--navy);color:#fff;padding:12px 15px;border-radius:var(--radius-sm);box-shadow:var(--shadow);opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s ease}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{background:var(--red)}
+.app-error{max-width:1480px;margin:14px auto 0;padding:14px 18px;background:var(--red-bg);border:1px solid #f4b8b4;border-left:5px solid var(--red);color:var(--red);border-radius:var(--radius-sm);display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:1160px){.nav:after{display:none}}
+@media(max-width:1150px){
+  .filter-grid{grid-template-columns:repeat(3,1fr)}.kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid2.equal{grid-template-columns:1.25fr .75fr}
+}
+@media(max-width:900px){
+  .grid2,.grid2.equal{grid-template-columns:1fr}
+  .col-proceso,.col-tipo_documento_normalizado,.col-version,.col-ano_gestion,.col-archivo_fuente,.col-fila_origen{display:none}
+}
+@media(max-width:700px){
+  .nav:after{opacity:1}.nav a{min-height:44px}.btn,.field select,.field input{min-height:44px}
+  .pagination button,.detail-btn{min-height:42px;min-width:42px}.segmented button{min-height:42px}
+  .toast{left:12px;right:12px;bottom:12px;max-width:none}
+}
+@media print{
+  .detail-table-wrap,#detalle .table-toolbar,#detalle>.card>.note{display:none!important}
+  .print-detail-note{display:block!important}
+  .toast,.app-error{display:none!important}
+  thead{display:table-header-group}tfoot{display:table-row-group}
+  tr,.report-table-title,.report-source{break-inside:avoid;page-break-inside:avoid}
+  .report-paper p{orphans:3;widows:3}
+}
+
+
+/* v4.2 overflow containment */
+.container,.card,.panel,.table-wrap,.grid2>*,.report-shell{min-width:0;max-width:100%}
+.table-wrap{width:100%}
+@media(max-width:900px){.header-inner{display:block}.header-meta{min-width:0;margin-top:16px}.meta-box{width:100%;overflow-wrap:anywhere}}
+
+
+.grid2{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr)}
+.grid2.equal{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1150px){.grid2,.grid2.equal{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr)}}
+@media(max-width:900px){.grid2,.grid2.equal{grid-template-columns:minmax(0,1fr)}}
+
+
+.meta-box{overflow-wrap:anywhere}
+@media(max-width:700px){.filter-grid{grid-template-columns:1fr}.field.span2{grid-column:span 1}}
+
+
+@media print{
+  .nav,.nav.is-fixed{position:static!important}
+  .nav-spacer,.nav-spacer.is-active{display:none!important;height:0!important}
+}
+
+</style>
+</head>
+<body>
+<header class="header">
+  <div class="header-inner">
+    <div>
+      <div class="eyebrow">PRUEBA TÉCNICA SHAREPOINT · DATOS 100 % FICTICIOS · NO OFICIAL</div>
+      <h1>Visualizador de gestión documental · SP-Test</h1>
+      <div class="subtitle">Demostración funcional para validar GitHub Pages + SharePoint Embed. Todos los códigos, documentos, cifras, archivos fuente y registros son sintéticos y no corresponden a información institucional real.</div>
+      <div class="actions">
+        <button class="btn ghost" id="printBtn">Imprimir / Guardar PDF</button>
+        <button class="btn ghost" id="exportBtnTop">Exportar CSV filtrado</button>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-box"><b>Fuente de prueba:</b><br>datos_demo_sanitizados.xlsx</div>
+      <div class="meta-box"><b>Entorno:</b> GitHub Pages / SharePoint Embed</div>
+      <div class="meta-box"><b>Versión de prueba:</b> SP-Test 1.0 (derivada de v4.2)</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="#resumen">Resumen</a><a href="#informe-tipo">Informe tipo</a><a href="#temporal">Evolución</a><a href="#procesos">Procesos</a>
+    <a href="#tipos">Tipos documentales</a><a href="#detalle">Trazabilidad</a>
+    <a href="#fuentes">Fuentes</a>
+  </div>
+</nav>
+<div id="navSpacer" class="nav-spacer" aria-hidden="true"></div>
+
+<div id="appError" class="app-error hide" role="alert" aria-live="assertive">
+  <strong>No fue posible cargar correctamente la herramienta.</strong>
+  <span>Ábrela en una versión actualizada de Chrome, Edge o Firefox.</span>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+
+<div style="max-width:1480px;margin:14px auto 0;padding:12px 18px;background:#fff7d6;border:1px solid #e7c766;border-left:5px solid #9a6700;border-radius:8px;color:#6b4c00;font-weight:700">⚠ PRUEBA TÉCNICA SANITIZADA: todos los datos visibles en esta página son ficticios. No usar como fuente institucional ni para toma de decisiones.</div>
+<main class="container">
+  <section class="card filters no-print" aria-label="Filtros globales">
+    <div class="filters-head">
+      <div class="filters-title">Filtros globales</div>
+      <button class="btn" id="clearFilters">Limpiar filtros</button>
+    </div>
+    <div class="filter-grid">
+      <div class="field"><label for="fYear">Año</label><select id="fYear"></select></div>
+      <div class="field"><label for="fQuarter">Trimestre</label><select id="fQuarter"></select></div>
+      <div class="field"><label for="fMonth">Mes</label><select id="fMonth"></select></div>
+      <div class="field"><label for="fType">Tipo de gestión</label><select id="fType"></select></div>
+      <div class="field"><label for="fProcess">Proceso</label><select id="fProcess"></select></div>
+      <div class="field"><label for="fDocType">Tipo documental</label><select id="fDocType"></select></div>
+      <div class="field span2"><label for="fSearch">Buscar código, documento o palabra</label><input id="fSearch" type="search" placeholder="Ej.: ANSV-GIP, procedimiento, contratación…"></div>
+    </div>
+    <div class="filter-footer">
+      <div class="chips" id="activeChips"></div>
+      <div class="result-count"><span id="filteredCount">0</span> de <span id="totalCount">0</span> registros</div>
+    </div>
+  </section>
+  <div class="kpi-grid" id="kpiGrid">
+    <div class="card kpi"><div class="kpi-label">Total gestionado</div><div class="kpi-value" id="kTotal">0</div><div class="kpi-note" id="kTotalNote">Registros visibles</div></div>
+    <div class="card kpi created"><div class="kpi-label">Creados</div><div class="kpi-value" id="kCreated">0</div><div class="kpi-note" id="kCreatedPct">0 %</div></div>
+    <div class="card kpi modified"><div class="kpi-label">Modificados</div><div class="kpi-value" id="kModified">0</div><div class="kpi-note" id="kModifiedPct">0 %</div></div>
+    <div class="card kpi deleted"><div class="kpi-label">Eliminados</div><div class="kpi-value" id="kDeleted">0</div><div class="kpi-note" id="kDeletedPct">0 %</div></div>
+    <div class="card kpi"><div class="kpi-label">Promedio mensual</div><div class="kpi-value" id="kAverage">0</div><div class="kpi-note">Sobre meses con registros visibles</div></div>
+    <div class="card kpi"><div class="kpi-label">Procesos</div><div class="kpi-value" id="kProcesses">0</div><div class="kpi-note">Procesos con actividad</div></div>
+    <div class="card kpi"><div class="kpi-label">Tipos documentales</div><div class="kpi-value" id="kDocTypes">0</div><div class="kpi-note">Categorías normalizadas</div></div>
+  </div>
+
+  <section id="resumen" class="section">
+    <div class="section-head"><div><h2>Resumen ejecutivo</h2><p>Composición de la gestión por año y estado documental.</p></div></div>
+    <div class="grid2">
+      <div class="card panel">
+        <div class="panel-title">Gestión documental por año</div>
+        <div id="stackedChart" class="chart"></div>
+        <div class="legend" id="stateLegend"></div>
+      </div>
+      <div class="card panel">
+        <div class="panel-title">Distribución por tipo de gestión</div>
+        <div class="donut-wrap">
+          <div id="donutChart" class="donut"><div class="donut-center"><strong id="donutTotal">0</strong><span>registros</span></div></div>
+          <div id="donutLegend" class="donut-legend"></div>
+        </div>
+      </div>
+    </div>
+    <div id="executiveNarrative" class="card narrative"></div>
+  </section>
+
+
+  <section id="informe-tipo" class="section">
+    <div class="section-head">
+      <div>
+        <h2>Informe tipo</h2>
+        <p>Genera una versión institucional por consolidado, año, semestre, trimestre o mes.</p>
+      </div>
+    </div>
+    <div class="card report-shell">
+      <div class="report-controls no-print">
+        <div class="field">
+          <label for="reportScope">Nivel del informe</label>
+          <select id="reportScope">
+            <option value="consolidated">Consolidado 2022–2026</option>
+            <option value="year">Año</option>
+            <option value="semester">Semestre</option>
+            <option value="quarter">Trimestre</option>
+            <option value="month">Mes</option>
+          </select>
+        </div>
+        <div class="field" id="reportYearField">
+          <label for="reportYear">Año</label>
+          <select id="reportYear"></select>
+        </div>
+        <div class="field" id="reportPeriodField">
+          <label for="reportPeriod" id="reportPeriodLabel">Período</label>
+          <select id="reportPeriod"></select>
+        </div>
+        <div class="field">
+          <label for="reportProcess">Proceso (opcional)</label>
+          <select id="reportProcess"></select>
+        </div>
+        <div class="actions-row">
+          <button class="btn" id="copyReportBtn">Copiar texto del informe</button>
+          <button class="btn primary" id="printReportBtn">Imprimir solo el informe</button>
+        </div>
+      </div>
+      <article id="generatedReport" class="report-paper" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="temporal" class="section">
+    <div class="section-head">
+      <div><h2>Evolución temporal</h2><p>Análisis anual, trimestral y mensual según la fecha de gestión consolidada.</p></div>
+      <div class="segmented no-print" id="timeGranularity">
+        <button data-mode="annual" class="active">Anual</button><button data-mode="quarterly">Trimestral</button><button data-mode="monthly">Mensual</button>
+      </div>
+    </div>
+    <div class="card panel">
+      <div id="timeChart" class="chart"></div>
+      <div class="note">Datos sintéticos distribuidos entre 2022 y 2026 únicamente para probar filtros, gráficos y comportamiento embebido.</div>
+    </div>
+    <div class="card panel" style="margin-top:14px">
+      <div class="panel-title">Consolidado anual</div>
+      <div class="table-wrap"><table id="annualTable"></table></div>
+    </div>
+  </section>
+
+  <section id="procesos" class="section">
+    <div class="section-head"><div><h2>Gestión por proceso</h2><p>Ranking y distribución de los procesos con mayor volumen documental.</p></div></div>
+    <div class="grid2 equal">
+      <div class="card panel"><div class="panel-title">Diez procesos con mayor gestión</div><div id="processBars" class="bar-list"></div></div>
+      <div class="card panel"><div class="panel-title">Lectura del filtro actual</div><div id="processNarrative" class="narrative" style="margin:0"></div></div>
+    </div>
+    <div class="card panel" style="margin-top:14px">
+      <div class="table-wrap"><table id="processTable"></table></div>
+    </div>
+  </section>
+
+  <section id="tipos" class="section">
+    <div class="section-head"><div><h2>Tipos documentales</h2><p>Composición por categoría documental normalizada.</p></div></div>
+    <div class="grid2 equal">
+      <div class="card panel"><div class="panel-title">Participación por tipo documental</div><div id="docTypeBars" class="bar-list"></div></div>
+      <div class="card panel"><div class="table-wrap"><table id="docTypeTable"></table></div></div>
+    </div>
+  </section>
+
+  <section id="detalle" class="section">
+    <div class="section-head"><div><h2>Consulta detallada y trazabilidad</h2><p>Cada fila representa un evento documental y conserva el archivo y la fila de origen.</p></div></div>
+    <div class="card panel">
+      <div class="table-toolbar">
+        <div class="toolbar"><button class="btn primary" id="exportBtn">Exportar CSV filtrado</button><span id="detailSummary" class="note"></span></div>
+        <div class="pagination">
+          <label for="pageSize">Filas:</label>
+          <select id="pageSize"><option>25</option><option selected>50</option><option>100</option></select>
+          <button id="prevPage">Anterior</button><span id="pageInfo"></span><button id="nextPage">Siguiente</button>
+        </div>
+      </div>
+      <div class="table-wrap detail-table-wrap"><table id="detailTable"></table></div>
+      <div class="print-detail-note">El detalle completo de los registros puede consultarse en el visualizador HTML o exportarse mediante la opción CSV.</div>
+      <div class="note">Los registros coincidentes se conservan y contabilizan porque cada fila corresponde a un evento registrado en las fuentes maestras.</div>
+    </div>
+  </section>
+
+  <section id="fuentes" class="section">
+    <div class="section-head"><div><h2>Control de fuentes</h2><p>Trazabilidad de los <span id="sourceCount">0</span> archivos maestros incorporados en la consolidación.</p></div></div>
+    <div class="card panel">
+      <div class="table-wrap"><table id="sourceTable"></table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div><b>Fuente:</b> dataset sintético de demostración · <span id="footerTotal">0</span> eventos ficticios.</div>
+    <div>SP-Test 1.0 · Solo prueba técnica · No contiene datos oficiales.</div>
+  </div>
+</footer>
+
+<script>
+"use strict";
+const DATA = [{"ID_REGISTRO":1,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-PR-001","DOCUMENTO":"Formato de control de cambios","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":0,"FECHA_GESTION":"2022-07-04","FECHA_VIGENCIA":"2022-07-04","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":7,"MES":"Julio","TRIMESTRE":"3T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"1","FILA_ORIGEN":2,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-PR-001|Creado|2022-07-04","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":2,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-GU-002","DOCUMENTO":"Procedimiento de revisión documental","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2022-09-07","FECHA_VIGENCIA":"2022-09-07","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":9,"MES":"Septiembre","TRIMESTRE":"3T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"2","FILA_ORIGEN":3,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-GU-002|Modificado|2022-09-07","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":3,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-22-DO-003","DOCUMENTO":"Guía de validación de registros","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2022-11-10","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2022-11-10","FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"3","FILA_ORIGEN":4,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-DO-003|Eliminado|2022-11-10","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":4,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-PR-004","DOCUMENTO":"Manual de usuario del sistema","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":0,"FECHA_GESTION":"2022-01-13","FECHA_VIGENCIA":"2022-01-13","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":1,"MES":"Enero","TRIMESTRE":"1T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"4","FILA_ORIGEN":5,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-PR-004|Creado|2022-01-13","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":5,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-GU-005","DOCUMENTO":"Documento técnico de referencia","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2022-03-16","FECHA_VIGENCIA":"2022-03-16","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":3,"MES":"Marzo","TRIMESTRE":"1T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"5","FILA_ORIGEN":6,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-GU-005|Modificado|2022-03-16","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":6,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-22-DO-006","DOCUMENTO":"Formato de reporte mensual","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2022-05-19","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2022-05-19","FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":5,"MES":"Mayo","TRIMESTRE":"2T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"6","FILA_ORIGEN":7,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-DO-006|Eliminado|2022-05-19","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":7,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-PR-007","DOCUMENTO":"Procedimiento de seguimiento de actividades","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":0,"FECHA_GESTION":"2022-07-22","FECHA_VIGENCIA":"2022-07-22","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":7,"MES":"Julio","TRIMESTRE":"3T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"7","FILA_ORIGEN":8,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-PR-007|Creado|2022-07-22","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":8,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-22-GU-008","DOCUMENTO":"Formato de registro de seguimiento","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2022-09-25","FECHA_VIGENCIA":"2022-09-25","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":9,"MES":"Septiembre","TRIMESTRE":"3T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"8","FILA_ORIGEN":9,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-GU-008|Modificado|2022-09-25","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":9,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-22-DO-009","DOCUMENTO":"Guía para gestión de información","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2022-11-28","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2022-11-28","FECHA_OBSOLETO":null,"ANO_GESTION":2022,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2022,"ARCHIVO_FUENTE":"datos_demo_2022.xlsx","NO_ORIGINAL":"9","FILA_ORIGEN":10,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-22-DO-009|Eliminado|2022-11-28","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":10,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-FO-001","DOCUMENTO":"Procedimiento de revisión documental","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2023-08-04","FECHA_VIGENCIA":"2023-08-04","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":8,"MES":"Agosto","TRIMESTRE":"3T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"1","FILA_ORIGEN":2,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-FO-001|Modificado|2023-08-04","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":11,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-23-MA-002","DOCUMENTO":"Guía de validación de registros","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":1,"FECHA_GESTION":"2023-10-07","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2023-10-07","FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":10,"MES":"Octubre","TRIMESTRE":"4T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"2","FILA_ORIGEN":3,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-MA-002|Eliminado|2023-10-07","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":12,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-PO-003","DOCUMENTO":"Manual de usuario del sistema","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":0,"FECHA_GESTION":"2023-12-10","FECHA_VIGENCIA":"2023-12-10","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":12,"MES":"Diciembre","TRIMESTRE":"4T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"3","FILA_ORIGEN":4,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-PO-003|Creado|2023-12-10","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":13,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-FO-004","DOCUMENTO":"Documento técnico de referencia","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2023-02-13","FECHA_VIGENCIA":"2023-02-13","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":2,"MES":"Febrero","TRIMESTRE":"1T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"4","FILA_ORIGEN":5,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-FO-004|Modificado|2023-02-13","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":14,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-23-MA-005","DOCUMENTO":"Formato de reporte mensual","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":1,"FECHA_GESTION":"2023-04-16","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2023-04-16","FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":4,"MES":"Abril","TRIMESTRE":"2T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"5","FILA_ORIGEN":6,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-MA-005|Eliminado|2023-04-16","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":15,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-PO-006","DOCUMENTO":"Procedimiento de seguimiento de actividades","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":0,"FECHA_GESTION":"2023-06-19","FECHA_VIGENCIA":"2023-06-19","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":6,"MES":"Junio","TRIMESTRE":"2T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"6","FILA_ORIGEN":7,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-PO-006|Creado|2023-06-19","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":16,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-FO-007","DOCUMENTO":"Formato de registro de seguimiento","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2023-08-22","FECHA_VIGENCIA":"2023-08-22","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":8,"MES":"Agosto","TRIMESTRE":"3T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"7","FILA_ORIGEN":8,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-FO-007|Modificado|2023-08-22","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":17,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-23-MA-008","DOCUMENTO":"Guía para gestión de información","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":1,"FECHA_GESTION":"2023-10-25","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2023-10-25","FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":10,"MES":"Octubre","TRIMESTRE":"4T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"8","FILA_ORIGEN":9,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-MA-008|Eliminado|2023-10-25","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":18,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-23-PO-009","DOCUMENTO":"Manual operativo de demostración","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":0,"FECHA_GESTION":"2023-12-28","FECHA_VIGENCIA":"2023-12-28","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2023,"MES_NUMERO":12,"MES":"Diciembre","TRIMESTRE":"4T","ANO_ARCHIVO":2023,"ARCHIVO_FUENTE":"datos_demo_2023.xlsx","NO_ORIGINAL":"9","FILA_ORIGEN":10,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-23-PO-009|Creado|2023-12-28","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":19,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-24-GU-001","DOCUMENTO":"Guía de validación de registros","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2024-09-04","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2024-09-04","FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":9,"MES":"Septiembre","TRIMESTRE":"3T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"1","FILA_ORIGEN":2,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-GU-001|Eliminado|2024-09-04","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":20,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-DO-002","DOCUMENTO":"Manual de usuario del sistema","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":0,"FECHA_GESTION":"2024-11-07","FECHA_VIGENCIA":"2024-11-07","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"2","FILA_ORIGEN":3,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-DO-002|Creado|2024-11-07","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":21,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-PR-003","DOCUMENTO":"Documento técnico de referencia","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2024-01-10","FECHA_VIGENCIA":"2024-01-10","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":1,"MES":"Enero","TRIMESTRE":"1T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"3","FILA_ORIGEN":4,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-PR-003|Modificado|2024-01-10","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":22,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-24-GU-004","DOCUMENTO":"Formato de reporte mensual","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2024-03-13","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2024-03-13","FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":3,"MES":"Marzo","TRIMESTRE":"1T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"4","FILA_ORIGEN":5,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-GU-004|Eliminado|2024-03-13","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":23,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-DO-005","DOCUMENTO":"Procedimiento de seguimiento de actividades","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":0,"FECHA_GESTION":"2024-05-16","FECHA_VIGENCIA":"2024-05-16","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":5,"MES":"Mayo","TRIMESTRE":"2T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"5","FILA_ORIGEN":6,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-DO-005|Creado|2024-05-16","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":24,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-PR-006","DOCUMENTO":"Formato de registro de seguimiento","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2024-07-19","FECHA_VIGENCIA":"2024-07-19","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":7,"MES":"Julio","TRIMESTRE":"3T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"6","FILA_ORIGEN":7,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-PR-006|Modificado|2024-07-19","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":25,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-24-GU-007","DOCUMENTO":"Guía para gestión de información","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":1,"FECHA_GESTION":"2024-09-22","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2024-09-22","FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":9,"MES":"Septiembre","TRIMESTRE":"3T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"7","FILA_ORIGEN":8,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-GU-007|Eliminado|2024-09-22","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":26,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-DO-008","DOCUMENTO":"Manual operativo de demostración","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":0,"FECHA_GESTION":"2024-11-25","FECHA_VIGENCIA":"2024-11-25","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"8","FILA_ORIGEN":9,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-DO-008|Creado|2024-11-25","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":27,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-24-PR-009","DOCUMENTO":"Documento de lineamientos internos","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2024-01-28","FECHA_VIGENCIA":"2024-01-28","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2024,"MES_NUMERO":1,"MES":"Enero","TRIMESTRE":"1T","ANO_ARCHIVO":2024,"ARCHIVO_FUENTE":"datos_demo_2024.xlsx","NO_ORIGINAL":"9","FILA_ORIGEN":10,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-24-PR-009|Modificado|2024-01-28","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":28,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-MA-001","DOCUMENTO":"Manual de usuario del sistema","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":0,"FECHA_GESTION":"2025-10-04","FECHA_VIGENCIA":"2025-10-04","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":10,"MES":"Octubre","TRIMESTRE":"4T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"1","FILA_ORIGEN":2,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-MA-001|Creado|2025-10-04","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":29,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-PO-002","DOCUMENTO":"Documento técnico de referencia","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":1,"FECHA_GESTION":"2025-12-07","FECHA_VIGENCIA":"2025-12-07","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":12,"MES":"Diciembre","TRIMESTRE":"4T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"2","FILA_ORIGEN":3,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-PO-002|Modificado|2025-12-07","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":30,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-25-FO-003","DOCUMENTO":"Formato de reporte mensual","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2025-02-10","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2025-02-10","FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":2,"MES":"Febrero","TRIMESTRE":"1T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"3","FILA_ORIGEN":4,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-FO-003|Eliminado|2025-02-10","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":31,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-MA-004","DOCUMENTO":"Procedimiento de seguimiento de actividades","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":0,"FECHA_GESTION":"2025-04-13","FECHA_VIGENCIA":"2025-04-13","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":4,"MES":"Abril","TRIMESTRE":"2T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"4","FILA_ORIGEN":5,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-MA-004|Creado|2025-04-13","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":32,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-PO-005","DOCUMENTO":"Formato de registro de seguimiento","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":1,"FECHA_GESTION":"2025-06-16","FECHA_VIGENCIA":"2025-06-16","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":6,"MES":"Junio","TRIMESTRE":"2T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"5","FILA_ORIGEN":6,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-PO-005|Modificado|2025-06-16","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":33,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-25-FO-006","DOCUMENTO":"Guía para gestión de información","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2025-08-19","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2025-08-19","FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":8,"MES":"Agosto","TRIMESTRE":"3T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"6","FILA_ORIGEN":7,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-FO-006|Eliminado|2025-08-19","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":34,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-MA-007","DOCUMENTO":"Manual operativo de demostración","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Manual","TIPO_DOCUMENTO_NORMALIZADO":"Manual","VERSION":0,"FECHA_GESTION":"2025-10-22","FECHA_VIGENCIA":"2025-10-22","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":10,"MES":"Octubre","TRIMESTRE":"4T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"7","FILA_ORIGEN":8,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-MA-007|Creado|2025-10-22","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":35,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-25-PO-008","DOCUMENTO":"Documento de lineamientos internos","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Política","TIPO_DOCUMENTO_NORMALIZADO":"Política","VERSION":1,"FECHA_GESTION":"2025-12-25","FECHA_VIGENCIA":"2025-12-25","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":12,"MES":"Diciembre","TRIMESTRE":"4T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"8","FILA_ORIGEN":9,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-PO-008|Modificado|2025-12-25","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":36,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-25-FO-009","DOCUMENTO":"Política de gestión de información","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Formato","TIPO_DOCUMENTO_NORMALIZADO":"Formato","VERSION":1,"FECHA_GESTION":"2025-02-28","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2025-02-28","FECHA_OBSOLETO":null,"ANO_GESTION":2025,"MES_NUMERO":2,"MES":"Febrero","TRIMESTRE":"1T","ANO_ARCHIVO":2025,"ARCHIVO_FUENTE":"datos_demo_2025.xlsx","NO_ORIGINAL":"9","FILA_ORIGEN":10,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-25-FO-009|Eliminado|2025-02-28","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":37,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-DO-001","DOCUMENTO":"Documento técnico de referencia","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2026-11-04","FECHA_VIGENCIA":"2026-11-04","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"1","FILA_ORIGEN":2,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-DO-001|Modificado|2026-11-04","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":38,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-26-PR-002","DOCUMENTO":"Formato de reporte mensual","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2026-01-07","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2026-01-07","FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":1,"MES":"Enero","TRIMESTRE":"1T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"2","FILA_ORIGEN":3,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-PR-002|Eliminado|2026-01-07","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":39,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-GU-003","DOCUMENTO":"Procedimiento de seguimiento de actividades","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":0,"FECHA_GESTION":"2026-03-10","FECHA_VIGENCIA":"2026-03-10","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":3,"MES":"Marzo","TRIMESTRE":"1T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"3","FILA_ORIGEN":4,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-GU-003|Creado|2026-03-10","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":40,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-DO-004","DOCUMENTO":"Formato de registro de seguimiento","PROCESO":"Gestión documental","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2026-05-13","FECHA_VIGENCIA":"2026-05-13","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":5,"MES":"Mayo","TRIMESTRE":"2T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"4","FILA_ORIGEN":5,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-DO-004|Modificado|2026-05-13","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":41,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-26-PR-005","DOCUMENTO":"Guía para gestión de información","PROCESO":"Gestión administrativa","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2026-07-16","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2026-07-16","FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":7,"MES":"Julio","TRIMESTRE":"3T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"5","FILA_ORIGEN":6,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-PR-005|Eliminado|2026-07-16","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":42,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-GU-006","DOCUMENTO":"Manual operativo de demostración","PROCESO":"Gestión tecnológica","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":0,"FECHA_GESTION":"2026-09-19","FECHA_VIGENCIA":"2026-09-19","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":9,"MES":"Septiembre","TRIMESTRE":"3T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"6","FILA_ORIGEN":7,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-GU-006|Creado|2026-09-19","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":43,"TIPO_GESTION":"Modificado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-DO-007","DOCUMENTO":"Documento de lineamientos internos","PROCESO":"Atención al ciudadano","TIPO_DOCUMENTO_ORIGINAL":"Documento","TIPO_DOCUMENTO_NORMALIZADO":"Documento","VERSION":1,"FECHA_GESTION":"2026-11-22","FECHA_VIGENCIA":"2026-11-22","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":11,"MES":"Noviembre","TRIMESTRE":"4T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"7","FILA_ORIGEN":8,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-DO-007|Modificado|2026-11-22","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":44,"TIPO_GESTION":"Eliminado","ESTADO_FUENTE":"Eliminado","CODIGO":"DEMO-26-PR-008","DOCUMENTO":"Política de gestión de información","PROCESO":"Gestión financiera","TIPO_DOCUMENTO_ORIGINAL":"Procedimiento","TIPO_DOCUMENTO_NORMALIZADO":"Procedimiento","VERSION":1,"FECHA_GESTION":"2026-01-25","FECHA_VIGENCIA":null,"FECHA_ELIMINACION":"2026-01-25","FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":1,"MES":"Enero","TRIMESTRE":"1T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"8","FILA_ORIGEN":9,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":"Dato de demostración sin correspondencia con registros reales.","RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-PR-008|Eliminado|2026-01-25","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."},{"ID_REGISTRO":45,"TIPO_GESTION":"Creado","ESTADO_FUENTE":"Vigente","CODIGO":"DEMO-26-GU-009","DOCUMENTO":"Formato de control de cambios","PROCESO":"Planeación y seguimiento","TIPO_DOCUMENTO_ORIGINAL":"Guía","TIPO_DOCUMENTO_NORMALIZADO":"Guía","VERSION":0,"FECHA_GESTION":"2026-03-28","FECHA_VIGENCIA":"2026-03-28","FECHA_ELIMINACION":null,"FECHA_OBSOLETO":null,"ANO_GESTION":2026,"MES_NUMERO":3,"MES":"Marzo","TRIMESTRE":"1T","ANO_ARCHIVO":2026,"ARCHIVO_FUENTE":"datos_demo_2026.xlsx","NO_ORIGINAL":"9","FILA_ORIGEN":10,"CONTROL_CAMBIOS":"Registro ficticio generado exclusivamente para prueba técnica de visualización.","JUSTIFICACION":null,"RESTRINGIDO":"NO","CLAVE_CONTROL":"DEMO-26-GU-009|Creado|2026-03-28","COINCIDENCIA_EXACTA":"No","NUM_COINCIDENCIAS":1,"OBSERVACION_VALIDACION":"Datos ficticios para prueba GitHub Pages / SharePoint."}];
+const SOURCE_CONTROL = [{"ANO_ARCHIVO":2022,"ESTADO_FUENTE":"Vigente","ARCHIVO_FUENTE":"datos_demo_2022.xlsx","REGISTROS_RECIBIDOS":6,"INCLUIDOS":6,"EXCLUIDOS":0,"CREADOS":3,"MODIFICADOS":3,"ELIMINADOS":0,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2022: 6"},{"ANO_ARCHIVO":2022,"ESTADO_FUENTE":"Eliminado","ARCHIVO_FUENTE":"datos_demo_2022.xlsx","REGISTROS_RECIBIDOS":3,"INCLUIDOS":3,"EXCLUIDOS":0,"CREADOS":0,"MODIFICADOS":0,"ELIMINADOS":3,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2022: 3"},{"ANO_ARCHIVO":2023,"ESTADO_FUENTE":"Vigente","ARCHIVO_FUENTE":"datos_demo_2023.xlsx","REGISTROS_RECIBIDOS":6,"INCLUIDOS":6,"EXCLUIDOS":0,"CREADOS":3,"MODIFICADOS":3,"ELIMINADOS":0,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2023: 6"},{"ANO_ARCHIVO":2023,"ESTADO_FUENTE":"Eliminado","ARCHIVO_FUENTE":"datos_demo_2023.xlsx","REGISTROS_RECIBIDOS":3,"INCLUIDOS":3,"EXCLUIDOS":0,"CREADOS":0,"MODIFICADOS":0,"ELIMINADOS":3,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2023: 3"},{"ANO_ARCHIVO":2024,"ESTADO_FUENTE":"Vigente","ARCHIVO_FUENTE":"datos_demo_2024.xlsx","REGISTROS_RECIBIDOS":6,"INCLUIDOS":6,"EXCLUIDOS":0,"CREADOS":3,"MODIFICADOS":3,"ELIMINADOS":0,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2024: 6"},{"ANO_ARCHIVO":2024,"ESTADO_FUENTE":"Eliminado","ARCHIVO_FUENTE":"datos_demo_2024.xlsx","REGISTROS_RECIBIDOS":3,"INCLUIDOS":3,"EXCLUIDOS":0,"CREADOS":0,"MODIFICADOS":0,"ELIMINADOS":3,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2024: 3"},{"ANO_ARCHIVO":2025,"ESTADO_FUENTE":"Vigente","ARCHIVO_FUENTE":"datos_demo_2025.xlsx","REGISTROS_RECIBIDOS":6,"INCLUIDOS":6,"EXCLUIDOS":0,"CREADOS":3,"MODIFICADOS":3,"ELIMINADOS":0,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2025: 6"},{"ANO_ARCHIVO":2025,"ESTADO_FUENTE":"Eliminado","ARCHIVO_FUENTE":"datos_demo_2025.xlsx","REGISTROS_RECIBIDOS":3,"INCLUIDOS":3,"EXCLUIDOS":0,"CREADOS":0,"MODIFICADOS":0,"ELIMINADOS":3,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2025: 3"},{"ANO_ARCHIVO":2026,"ESTADO_FUENTE":"Vigente","ARCHIVO_FUENTE":"datos_demo_2026.xlsx","REGISTROS_RECIBIDOS":6,"INCLUIDOS":6,"EXCLUIDOS":0,"CREADOS":3,"MODIFICADOS":3,"ELIMINADOS":0,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2026: 6"},{"ANO_ARCHIVO":2026,"ESTADO_FUENTE":"Eliminado","ARCHIVO_FUENTE":"datos_demo_2026.xlsx","REGISTROS_RECIBIDOS":3,"INCLUIDOS":3,"EXCLUIDOS":0,"CREADOS":0,"MODIFICADOS":0,"ELIMINADOS":3,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":"2026: 3"},{"ANO_ARCHIVO":"TOTAL","ESTADO_FUENTE":null,"ARCHIVO_FUENTE":null,"REGISTROS_RECIBIDOS":45,"INCLUIDOS":45,"EXCLUIDOS":0,"CREADOS":15,"MODIFICADOS":15,"ELIMINADOS":15,"OBSOLETOS":0,"ANOS_REALES_DE_GESTION":null}];
+// Conjunto analítico v4.2: excluye obsoletos sin modificar la DATA original.
+const DATA_ANALISIS=DATA.filter(function(r){
+  const tipo=String(r.TIPO_GESTION===null||r.TIPO_GESTION===undefined?"":r.TIPO_GESTION).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es");
+  const estado=String(r.ESTADO_FUENTE===null||r.ESTADO_FUENTE===undefined?"":r.ESTADO_FUENTE).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es");
+  return tipo!=="obsoleto"&&estado!=="obsoleto";
+});
+const SOURCE_CONTROL_ANALISIS=SOURCE_CONTROL.filter(function(r){
+  if(r.ANO_ARCHIVO==="TOTAL")return false;
+  const estado=String(r.ESTADO_FUENTE===null||r.ESTADO_FUENTE===undefined?"":r.ESTADO_FUENTE).normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toLocaleLowerCase("es");
+  return estado!=="obsoleto";
+});
+// 1. Datos y constantes
+const STATES=["Creado","Modificado","Eliminado"];
+const STATE_TERMS={
+  Creado:{short:"Creados",noun:"documentos creados"},
+  Modificado:{short:"Modificados",noun:"documentos modificados"},
+  Eliminado:{short:"Eliminados",noun:"documentos eliminados"}
+};
+const COLORS={Creado:"#2176ae",Modificado:"#4c956c",Eliminado:"#d97706"};
+const fmtInt=new Intl.NumberFormat("es-CO",{maximumFractionDigits:0});
+const fmtDec=new Intl.NumberFormat("es-CO",{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtPct=v=>`${fmtDec.format(v)} %`;
+const MONTHS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s===null||s===undefined?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const display=v=>(v===null||v===undefined||v==="")?"—":esc(v);
+const dateDisplay=v=>{if(!v)return "—";const [y,m,d]=String(v).split("-");return `${d}/${m}/${y}`};
+const unique=(arr)=>[...new Set(arr.filter(v=>v!==null&&v!==undefined&&v!==""))];
+const groupCount=(rows,key)=>{const m=new Map();rows.forEach(r=>{const k=typeof key==="function"?key(r):r[key];m.set(k,(m.get(k)||0)+1)});return m};
+const stateCounts=rows=>Object.fromEntries(STATES.map(s=>[s,rows.filter(r=>r.TIPO_GESTION===s).length]));
+const sumStates=c=>STATES.reduce((a,s)=>a+(c[s]||0),0);
+const pct=(n,d)=>d?100*n/d:0;
+function debounce(fn,wait){let timer;return function(){const args=arguments,ctx=this;clearTimeout(timer);timer=setTimeout(function(){fn.apply(ctx,args)},wait)}}
+function showToast(message,isError){const el=$("toast");if(!el)return;el.textContent=message;el.classList.toggle("error",!!isError);el.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(function(){el.classList.remove("show")},2600)}
+function supportsEssentialFeatures(){return !!(window.Map&&window.Set&&window.Blob&&window.URL&&window.Intl&&Array.prototype.filter&&Array.prototype.map)}
+function showAppError(error){const el=$("appError");if(el)el.classList.remove("hide");console.error("Error de inicialización del visualizador",error)}
+
+// 3. Estado de la aplicación
+let filtered=[...DATA_ANALISIS];
+let currentStats=null;
+function buildStats(rows){
+  const counts=stateCounts(rows);
+  return {
+    counts:counts,total:rows.length,
+    monthKeys:unique(rows.map(function(r){return r.ANO_GESTION+"-"+String(r.MES_NUMERO).padStart(2,"0")})),
+    processCount:unique(rows.map(function(r){return r.PROCESO})).length,
+    docTypeCount:unique(rows.map(function(r){return r.TIPO_DOCUMENTO_NORMALIZADO})).length,
+    processes:aggregateBy(rows,"PROCESO"),docTypes:aggregateBy(rows,"TIPO_DOCUMENTO_NORMALIZADO")
+  }
+}
+let sortState={key:"FECHA_GESTION",dir:"asc"};
+let page=1, pageSize=50, timeMode="annual";
+const filterIds=["fYear","fQuarter","fMonth","fType","fProcess","fDocType","fSearch"];
+
+function addOptions(id,values,label="Todos"){
+  const el=$(id); el.innerHTML=`<option value="">${label}</option>`+
+    values.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");
+}
+// 4. Filtros
+function initFilters(){
+  addOptions("fYear",unique(DATA_ANALISIS.map(r=>r.ANO_GESTION)).sort((a,b)=>a-b));
+  addOptions("fQuarter",["1T","2T","3T","4T"]);
+  addOptions("fMonth",MONTHS);
+  addOptions("fType",STATES);
+  addOptions("fProcess",unique(DATA_ANALISIS.map(r=>r.PROCESO)).sort((a,b)=>String(a).localeCompare(String(b),"es")));
+  addOptions("fDocType",unique(DATA_ANALISIS.map(r=>r.TIPO_DOCUMENTO_NORMALIZADO)).sort((a,b)=>String(a).localeCompare(String(b),"es")));
+}
+function readFilters(){
+  return Object.fromEntries(filterIds.map(id=>[id,$(id).value.trim()]));
+}
+function applyFilters(){
+  const f=readFilters(), q=f.fSearch.toLocaleLowerCase("es");
+  filtered=DATA_ANALISIS.filter(r=>{
+    if(f.fYear && String(r.ANO_GESTION)!==f.fYear)return false;
+    if(f.fQuarter && r.TRIMESTRE!==f.fQuarter)return false;
+    if(f.fMonth && r.MES!==f.fMonth)return false;
+    if(f.fType && r.TIPO_GESTION!==f.fType)return false;
+    if(f.fProcess && r.PROCESO!==f.fProcess)return false;
+    if(f.fDocType && r.TIPO_DOCUMENTO_NORMALIZADO!==f.fDocType)return false;
+    if(q){
+      const hay=[r.CODIGO,r.DOCUMENTO,r.PROCESO,r.TIPO_DOCUMENTO_NORMALIZADO,r.CONTROL_CAMBIOS,r.CLAVE_CONTROL]
+        .map(v=>String(v===null||v===undefined?"":v).toLocaleLowerCase("es")).join(" ");
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  page=1; currentStats=buildStats(filtered); renderAll();
+}
+function renderChips(){
+  const f=readFilters(), labels={
+    fYear:"Año",fQuarter:"Trimestre",fMonth:"Mes",fType:"Gestión",fProcess:"Proceso",
+    fDocType:"Tipo documental",fSearch:"Búsqueda"
+  };
+  const chips=Object.entries(f).filter(([,v])=>v).map(([k,v])=>`<span class="chip">${labels[k]}: ${esc(v)}</span>`).join("");
+  $("activeChips").innerHTML=chips||`<span class="chip">Sin filtros activos</span>`;
+  $("filteredCount").textContent=fmtInt.format(filtered.length);$("totalCount").textContent=fmtInt.format(DATA_ANALISIS.length);
+}
+// 5. Indicadores
+function renderKpis(){
+  const stats=currentStats||buildStats(filtered),c=stats.counts,total=stats.total;
+  $("kTotal").textContent=fmtInt.format(total);
+  $("kCreated").textContent=fmtInt.format(c.Creado);$("kCreatedPct").textContent=fmtPct(pct(c.Creado,total));
+  $("kModified").textContent=fmtInt.format(c.Modificado);$("kModifiedPct").textContent=fmtPct(pct(c.Modificado,total));
+  $("kDeleted").textContent=fmtInt.format(c.Eliminado);$("kDeletedPct").textContent=fmtPct(pct(c.Eliminado,total));
+  $("kAverage").textContent=stats.monthKeys.length?fmtDec.format(total/stats.monthKeys.length):"0,0";
+  $("kProcesses").textContent=fmtInt.format(stats.processCount);
+  $("kDocTypes").textContent=fmtInt.format(stats.docTypeCount);
+}
+function svgText(x,y,text,anchor="middle",cls=""){
+  return `<text x="${x}" y="${y}" text-anchor="${anchor}" class="${cls}" fill="#526170" font-size="11">${esc(text)}</text>`;
+}
+// 6. Gráficos
+function renderStackedChart(){
+  const years=unique(filtered.map(function(r){return r.ANO_GESTION})).sort(function(a,b){return a-b});
+  if(!years.length){$("stackedChart").innerHTML=`<div class="chart-empty">No hay datos para los filtros seleccionados.</div>`;return}
+  const data=years.map(function(y){const rows=filtered.filter(function(r){return r.ANO_GESTION===y});return {y:y,c:stateCounts(rows),total:rows.length}});
+  const W=900,H=310,p={l:55,r:20,t:18,b:48},innerW=W-p.l-p.r,innerH=H-p.t-p.b;
+  const max=Math.max.apply(null,data.map(function(d){return d.total}).concat([1])),barW=Math.min(92,innerW/(data.length*1.8));
+  const desc=data.map(function(d){return d.y+": "+d.total+" registros"}).join("; ");
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="stackedTitle stackedDesc"><title id="stackedTitle">Gestión documental por año</title><desc id="stackedDesc">${esc(desc)}</desc>`;
+  for(let i=0;i<=5;i++){const val=Math.round(max*i/5),y=p.t+innerH-innerH*i/5;svg+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y}" y2="${y}" stroke="#dfe7ed"/>${svgText(p.l-8,y+4,fmtInt.format(val),"end")}`}
+  data.forEach(function(d,i){
+    const x=p.l+(i+.5)*innerW/data.length-barW/2;let y=p.t+innerH;
+    STATES.forEach(function(s){const h=(d.c[s]||0)/max*innerH;y-=h;svg+=`<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(h,0)}" fill="${COLORS[s]}" rx="2"><title>${STATE_TERMS[s].short}: ${d.c[s]||0}</title></rect>`});
+    svg+=svgText(x+barW/2,H-24,d.y);
+    svg+=`<text x="${x+barW/2}" y="${Math.max(12,p.t+innerH-d.total/max*innerH-6)}" text-anchor="middle" font-size="11" font-weight="700" fill="#12345b">${fmtInt.format(d.total)}</text>`;
+  });
+  svg+=`</svg>`;$("stackedChart").innerHTML=svg;
+}
+function renderLegend(){
+  $("stateLegend").innerHTML=STATES.map(s=>`<span class="legend-item"><span class="swatch" style="background:${COLORS[s]}"></span>${STATE_TERMS[s].short}</span>`).join("");
+}
+function renderDonut(){
+  const stats=currentStats||buildStats(filtered),c=stats.counts,total=stats.total;let at=0,parts=[];
+  STATES.forEach(function(s){const deg=total?360*c[s]/total:0;parts.push(`${COLORS[s]} ${at}deg ${at+deg}deg`);at+=deg});
+  const donut=$("donutChart");donut.style.background=total?`conic-gradient(${parts.join(",")})`:"#e8edf1";
+  donut.setAttribute("role","img");donut.setAttribute("aria-label",STATES.map(function(s){return STATE_TERMS[s].short+": "+c[s]}).join("; "));
+  $("donutTotal").textContent=fmtInt.format(total);
+  $("donutLegend").innerHTML=STATES.map(function(s){return `<div class="donut-row"><span class="swatch" style="background:${COLORS[s]}"></span><span>${STATE_TERMS[s].short}</span><strong>${fmtInt.format(c[s])} · ${fmtPct(pct(c[s],total))}</strong></div>`}).join("");
+}
+function renderNarrative(){
+  const stats=currentStats||buildStats(filtered),c=stats.counts,total=stats.total;
+  if(!total){$("executiveNarrative").innerHTML="<strong>Sin resultados.</strong> Ajusta o limpia los filtros para visualizar información.";return}
+  const ranked=STATES.map(function(s){return [s,c[s]]}).sort(function(a,b){return b[1]-a[1]});
+  const years=unique(filtered.map(function(r){return r.ANO_GESTION})).sort(function(a,b){return a-b});
+  const lastYear=years.length?years[years.length-1]:null;
+  const period=years.length===1?`en ${years[0]}`:years.length?`entre ${years[0]} y ${lastYear}`:"en el período";
+  $("executiveNarrative").innerHTML=`<strong>Lectura ejecutiva.</strong> ${period} se visualizan <strong>${fmtInt.format(total)} registros documentales</strong>. La mayor participación correspondió a <strong>${STATE_TERMS[ranked[0][0]].noun}</strong>, con ${fmtInt.format(ranked[0][1])} registros (${fmtPct(pct(ranked[0][1],total))}), seguida por ${STATE_TERMS[ranked[1][0]].noun} con ${fmtInt.format(ranked[1][1])}. La información visible comprende ${fmtInt.format(stats.processCount)} procesos y ${fmtInt.format(stats.docTypeCount)} tipos documentales.`;
+}
+function temporalGroups(){
+  const map=new Map();
+  filtered.forEach(r=>{
+    let key,label,sort;
+    if(timeMode==="annual"){key=String(r.ANO_GESTION);label=key;sort=Number(key)}
+    else if(timeMode==="quarterly"){key=`${r.ANO_GESTION}-${r.TRIMESTRE}`;label=`${r.TRIMESTRE} ${r.ANO_GESTION}`;sort=r.ANO_GESTION*10+Number(r.TRIMESTRE[0])}
+    else{key=`${r.ANO_GESTION}-${String(r.MES_NUMERO).padStart(2,"0")}`;label=`${String(r.MES).slice(0,3)} ${r.ANO_GESTION}`;sort=r.ANO_GESTION*100+r.MES_NUMERO}
+    if(!map.has(key))map.set(key,{key,label,sort,total:0});
+    map.get(key).total++;
+  });
+  return [...map.values()].sort((a,b)=>a.sort-b.sort);
+}
+function renderTimeChart(){
+  const data=temporalGroups();
+  if(!data.length){$("timeChart").innerHTML=`<div class="chart-empty">No hay datos para los filtros seleccionados.</div>`;return}
+  const W=1100,H=310,p={l:55,r:25,t:20,b:65},iw=W-p.l-p.r,ih=H-p.t-p.b;
+  const max=Math.max.apply(null,data.map(function(d){return d.total}).concat([1])),step=iw/Math.max(data.length,1);
+  const pts=data.map(function(d,i){return [p.l+(i+.5)*step,p.t+ih-d.total/max*ih]});
+  const desc=data.map(function(d){return d.label+": "+d.total+" registros"}).join("; ");
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="timeTitle timeDesc"><title id="timeTitle">Evolución temporal</title><desc id="timeDesc">${esc(desc)}</desc>`;
+  for(let i=0;i<=5;i++){const val=Math.round(max*i/5),y=p.t+ih-ih*i/5;svg+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y}" y2="${y}" stroke="#dfe7ed"/>${svgText(p.l-8,y+4,fmtInt.format(val),"end")}`}
+  svg+=`<path d="M ${pts.map(function(pt){return pt.join(" ")}).join(" L ")}" fill="none" stroke="#1f5d8f" stroke-width="3"/>`;
+  pts.forEach(function(pt,i){
+    svg+=`<circle cx="${pt[0]}" cy="${pt[1]}" r="4" fill="#1f5d8f"><title>${data[i].label}: ${data[i].total}</title></circle>`;
+    const every=data.length>18?Math.ceil(data.length/12):1;
+    if(i%every===0)svg+=`<text x="${pt[0]}" y="${H-24}" text-anchor="end" transform="rotate(-35 ${pt[0]} ${H-24})" fill="#526170" font-size="10">${esc(data[i].label)}</text>`;
+  });
+  svg+=`</svg>`;$("timeChart").innerHTML=svg;
+}
+function aggregateBy(rows,key){
+  const m=new Map();
+  rows.forEach(r=>{const k=r[key]||"Sin información";if(!m.has(k))m.set(k,{name:k,...Object.fromEntries(STATES.map(s=>[s,0])),total:0});m.get(k)[r.TIPO_GESTION]++;m.get(k).total++});
+  return [...m.values()].sort((a,b)=>b.total-a.total||String(a.name).localeCompare(String(b.name),"es"));
+}
+// 7. Tablas
+function renderAnnualTable(){
+  const years=unique(filtered.map(function(r){return r.ANO_GESTION})).sort(function(a,b){return a-b}),rows=years.map(function(y){
+    const c=stateCounts(filtered.filter(function(r){return r.ANO_GESTION===y}));return {y:y,c:c,total:sumStates(c)}
+  });
+  $("annualTable").innerHTML=`<caption class="sr-only">Consolidado anual de la gestión documental</caption><thead><tr><th scope="col">Año</th>${STATES.map(function(s){return `<th scope="col" class="num">${STATE_TERMS[s].short}</th>`}).join("")}<th scope="col" class="num">Total</th><th scope="col" class="num">Participación</th></tr></thead>
+  <tbody>${rows.map(function(r){return `<tr><th scope="row">${r.y}${r.y===2022?" · desde 7 ago.":r.y===2026?" · hasta 30 jun.":""}</th>${STATES.map(function(s){return `<td class="num">${fmtInt.format(r.c[s])}</td>`}).join("")}<td class="num"><b>${fmtInt.format(r.total)}</b></td><td class="num">${fmtPct(pct(r.total,filtered.length))}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td>${STATES.map(function(s){return `<td class="num">${fmtInt.format(filtered.filter(function(r){return r.TIPO_GESTION===s}).length)}</td>`}).join("")}<td class="num">${fmtInt.format(filtered.length)}</td><td class="num">100,0 %</td></tr></tfoot>`;
+}
+function renderBarList(id,data,maxItems=10){
+  const top=data.slice(0,maxItems),max=Math.max(...top.map(d=>d.total),1);
+  $(id).innerHTML=top.length?top.map((d,i)=>`<div class="bar-row"><div class="bar-label" title="${esc(d.name)}">${i+1}. ${esc(d.name)}</div><div class="bar-track"><div class="bar-fill" style="width:${100*d.total/max}%"></div></div><div class="num"><b>${fmtInt.format(d.total)}</b></div></div>`).join(""):`<div class="chart-empty">Sin resultados.</div>`;
+}
+function aggregateTableHtml(data,label,caption){
+  return `<caption class="sr-only">${esc(caption)}</caption><thead><tr><th scope="col">${label}</th>${STATES.map(function(s){return `<th scope="col" class="num">${STATE_TERMS[s].short}</th>`}).join("")}<th scope="col" class="num">Total</th><th scope="col" class="num">Participación</th></tr></thead>
+  <tbody>${data.map(function(d){return `<tr><th scope="row">${esc(d.name)}</th>${STATES.map(function(s){return `<td class="num">${fmtInt.format(d[s])}</td>`}).join("")}<td class="num"><b>${fmtInt.format(d.total)}</b></td><td class="num">${fmtPct(pct(d.total,filtered.length))}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td>${STATES.map(function(s){return `<td class="num">${fmtInt.format((currentStats||buildStats(filtered)).counts[s])}</td>`}).join("")}<td class="num">${fmtInt.format(filtered.length)}</td><td class="num">100,0 %</td></tr></tfoot>`;
+}
+function renderProcesses(){
+  const data=(currentStats||buildStats(filtered)).processes;renderBarList("processBars",data,10);$("processTable").innerHTML=aggregateTableHtml(data,"Proceso","Gestión documental por proceso");
+  if(!data.length){$("processNarrative").innerHTML="No existen procesos para los filtros seleccionados.";return}
+  const top=data[0],second=data[1];
+  $("processNarrative").innerHTML=`El proceso con mayor volumen es <strong>${esc(top.name)}</strong>, con ${fmtInt.format(top.total)} registros (${fmtPct(pct(top.total,filtered.length))}). 
+  ${second?`Le sigue <strong>${esc(second.name)}</strong>, con ${fmtInt.format(second.total)} registros.`:""} 
+  En total se identifican ${fmtInt.format(data.length)} procesos con actividad en el filtro actual.`;
+}
+function renderDocTypes(){
+  const data=(currentStats||buildStats(filtered)).docTypes;renderBarList("docTypeBars",data,12);$("docTypeTable").innerHTML=aggregateTableHtml(data,"Tipo documental","Gestión por tipo documental");
+}
+function compareValues(a,b,key){
+  let av=a[key],bv=b[key];
+  if(["ID_REGISTRO","VERSION","ANO_GESTION","FILA_ORIGEN"].includes(key)){av=Number(av)||0;bv=Number(bv)||0}
+  return av===bv?0:(av===null||av===undefined?1:bv===null||bv===undefined?-1:String(av).localeCompare(String(bv),"es",{numeric:true}));
+}
+const visibleColumns=[
+  ["ID_REGISTRO","ID"],["TIPO_GESTION","Gestión"],["CODIGO","Código"],["DOCUMENTO","Documento"],
+  ["PROCESO","Proceso"],["TIPO_DOCUMENTO_NORMALIZADO","Tipo documental"],["VERSION","Versión"],
+  ["FECHA_GESTION","Fecha gestión"],["ANO_GESTION","Año"],["ARCHIVO_FUENTE","Archivo fuente"],["FILA_ORIGEN","Fila"]
+];
+function sortedFiltered(){
+  return [...filtered].sort((a,b)=>compareValues(a,b,sortState.key)*(sortState.dir==="asc"?1:-1));
+}
+function detailCells(r){
+  const items=[
+    ["Estado fuente",r.ESTADO_FUENTE],["Tipo documental original",r.TIPO_DOCUMENTO_ORIGINAL],
+    ["Fecha de vigencia",dateDisplay(r.FECHA_VIGENCIA)],["Fecha de eliminación",dateDisplay(r.FECHA_ELIMINACION)],
+    ["Año del archivo",r.ANO_ARCHIVO],
+    ["No. original",r.NO_ORIGINAL],["Control de cambios",r.CONTROL_CAMBIOS],
+    ["Justificación",r.JUSTIFICACION],["Restringido",r.RESTRINGIDO],
+    ["Clave de control",r.CLAVE_CONTROL],["Coincidencia exacta",`${r.COINCIDENCIA_EXACTA||"No"} (${r.NUM_COINCIDENCIAS||1})`],
+    ["Observación de validación",r.OBSERVACION_VALIDACION]
+  ];
+  const warning=String(r.RESTRINGIDO||"").toUpperCase()==="SI"?`<div class="restricted-alert">Registro identificado como restringido en la fuente.</div>`:"";
+  return `<div class="detail-grid">${warning}${items.map(function(i){return `<div class="detail-item"><label>${esc(i[0])}</label>${display(i[1])}</div>`}).join("")}</div>`;
+}
+function renderDetailTable(){
+  const rows=sortedFiltered(),pages=Math.max(1,Math.ceil(rows.length/pageSize));if(page>pages)page=pages;
+  const start=(page-1)*pageSize,pageRows=rows.slice(start,start+pageSize);
+  const heads=visibleColumns.map(function(item){const k=item[0],l=item[1],active=sortState.key===k,aria=active?(sortState.dir==="asc"?"ascending":"descending"):"none";return `<th scope="col" class="sortable col-${k.toLowerCase()}" aria-sort="${aria}"><button type="button" class="sort-btn" data-sort="${k}" aria-label="Ordenar por ${esc(l)}">${esc(l)}${active?(sortState.dir==="asc"?" ▲":" ▼"):""}</button></th>`}).join("");
+  $("detailTable").innerHTML=`<caption class="sr-only">Consulta detallada y trazabilidad de los registros documentales</caption><thead><tr><th scope="col">Detalle</th>${heads}</tr></thead><tbody>${pageRows.map(function(r){return `<tr>
+    <td><button type="button" class="detail-btn" data-detail="${r.ID_REGISTRO}" aria-label="Ver detalle del registro ${r.ID_REGISTRO}" aria-expanded="false" aria-controls="detail-${r.ID_REGISTRO}">+</button></td>
+    ${visibleColumns.map(function(item){const k=item[0];let v=r[k];if(k.indexOf("FECHA_")===0)v=dateDisplay(v);
+      if(k==="TIPO_GESTION")return `<td class="col-${k.toLowerCase()}"><span class="badge ${esc(v)}">${esc(v)}</span></td>`;
+      return `<td class="col-${k.toLowerCase()}">${display(v)}</td>`;
+    }).join("")}
+    </tr><tr class="details-row hide" id="detail-${r.ID_REGISTRO}"><td colspan="${visibleColumns.length+1}">${detailCells(r)}</td></tr>`}).join("")}</tbody>`;
+  $("pageInfo").textContent=`Página ${page} de ${pages}`;$("prevPage").disabled=page<=1;$("nextPage").disabled=page>=pages;
+  $("detailSummary").textContent=`Mostrando ${rows.length?start+1:0}–${Math.min(start+pageSize,rows.length)} de ${fmtInt.format(rows.length)} registros`;
+}
+function renderSources(){
+  const visibleBySource=groupCount(filtered,"ARCHIVO_FUENTE");
+  const rows=SOURCE_CONTROL_ANALISIS;
+  $("sourceTable").innerHTML=`<caption class="sr-only">Control de los archivos fuente incorporados</caption><thead><tr><th scope="col">Año</th><th scope="col">Estado fuente</th><th scope="col">Archivo</th><th scope="col" class="num">Recibidos</th><th scope="col" class="num">Incluidos</th><th scope="col" class="num">Excluidos</th><th scope="col" class="num">Visibles con filtro</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${display(r.ANO_ARCHIVO)}</td><td>${display(r.ESTADO_FUENTE)}</td><td>${display(r.ARCHIVO_FUENTE)}</td>
+  <td class="num">${fmtInt.format(r.REGISTROS_RECIBIDOS||0)}</td><td class="num">${fmtInt.format(r.INCLUIDOS||0)}</td><td class="num">${fmtInt.format(r.EXCLUIDOS||0)}</td>
+  <td class="num"><b>${fmtInt.format(visibleBySource.get(r.ARCHIVO_FUENTE)||0)}</b></td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="3">Total</td><td class="num">${fmtInt.format(rows.reduce((a,r)=>a+(r.REGISTROS_RECIBIDOS||0),0))}</td>
+  <td class="num">${fmtInt.format(rows.reduce((a,r)=>a+(r.INCLUIDOS||0),0))}</td><td class="num">${fmtInt.format(rows.reduce((a,r)=>a+(r.EXCLUIDOS||0),0))}</td><td class="num">${fmtInt.format(filtered.length)}</td></tr></tfoot>`;
+}
+// 9. Exportación
+function csvValue(v){
+  const s=String(v===null||v===undefined?"":v).replace(/"/g,'""');return `"${s}"`;
+}
+function exportCsv(){
+  const cols=Object.keys(DATA_ANALISIS[0]||{}).filter(function(c){return c!=="FECHA_OBSOLETO"}),lines=[cols.map(csvValue).join(";")];
+  filtered.forEach(function(r){lines.push(cols.map(function(c){return csvValue(r[c])}).join(";"))});
+  const blob=new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=`Gestion_Documental_Filtrada_${new Date().toISOString().slice(0,10)}.csv`;a.style.display="none";
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},0);
+}
+/* ===== Generador de informe institucional v4.2 ===== *//* ===== Generador de informe institucional v3.0 ===== */
+// 8. Informe tipo
+function initReportControls(){
+  const years=unique(DATA_ANALISIS.map(function(r){return r.ANO_GESTION})).sort(function(a,b){return a-b});
+  $("reportYear").innerHTML=years.map(function(y){return `<option value="${y}">${y}</option>`}).join("");
+  addOptions("reportProcess",unique(DATA_ANALISIS.map(r=>r.PROCESO)).sort((a,b)=>String(a).localeCompare(String(b),"es")),"Todos los procesos");
+  $("reportYear").value=years.indexOf(2026)>=0?"2026":String(years[years.length-1]);
+  updateReportPeriodOptions();
+}
+function availableReportPeriods(scope,year){
+  const rows=DATA_ANALISIS.filter(r=>String(r.ANO_GESTION)===String(year));
+  if(scope==="semester"){
+    return unique(rows.map(r=>r.MES_NUMERO<=6?"1":"2")).sort().map(v=>({value:v,label:v==="1"?"Primer semestre":"Segundo semestre"}));
+  }
+  if(scope==="quarter"){
+    const qLabels={"1T":"Primer trimestre","2T":"Segundo trimestre","3T":"Tercer trimestre","4T":"Cuarto trimestre"};
+    return unique(rows.map(r=>r.TRIMESTRE)).sort().map(v=>({value:v,label:qLabels[v]||v}));
+  }
+  if(scope==="month"){
+    return unique(rows.map(r=>r.MES_NUMERO)).sort((a,b)=>a-b).map(v=>({value:String(v),label:MONTHS[v-1]}));
+  }
+  return [];
+}
+function updateReportPeriodOptions(){
+  const scope=$("reportScope").value, year=$("reportYear").value||"2026";
+  $("reportYearField").classList.toggle("hide",scope==="consolidated");
+  $("reportPeriodField").classList.toggle("hide",scope==="consolidated"||scope==="year");
+  const options=availableReportPeriods(scope,year);
+  const label={semester:"Semestre",quarter:"Trimestre",month:"Mes"}[scope]||"Período";
+  $("reportPeriodLabel").textContent=label;
+  $("reportPeriod").innerHTML=options.map(o=>`<option value="${o.value}">${o.label}</option>`).join("");
+  generateReport();
+}
+function getReportRows(){
+  const scope=$("reportScope").value,year=Number($("reportYear").value),period=$("reportPeriod").value,process=$("reportProcess").value;
+  return DATA_ANALISIS.filter(r=>{
+    if(process&&r.PROCESO!==process)return false;
+    if(scope==="consolidated")return true;
+    if(r.ANO_GESTION!==year)return false;
+    if(scope==="year")return true;
+    if(scope==="semester")return (r.MES_NUMERO<=6?"1":"2")===period;
+    if(scope==="quarter")return r.TRIMESTRE===period;
+    if(scope==="month")return String(r.MES_NUMERO)===period;
+    return true;
+  });
+}
+function lastDayOfMonth(year,month){return new Date(year,month,0).getDate()}
+function formalReportPeriod(){
+  const scope=$("reportScope").value,year=Number($("reportYear").value),period=$("reportPeriod").value;
+  if(scope==="consolidated")return "el 7 de agosto de 2022 y el 30 de junio de 2026";
+  if(scope==="year"){
+    if(year===2022)return "el 7 de agosto y el 31 de diciembre de 2022";
+    if(year===2026)return "el 1 de enero y el 30 de junio de 2026";
+    return `el 1 de enero y el 31 de diciembre de ${year}`;
+  }
+  if(scope==="semester"){
+    if(period==="1")return `el 1 de enero y el 30 de junio de ${year}`;
+    const start=year===2022?"7 de agosto":"1 de julio";
+    return `el ${start} y el 31 de diciembre de ${year}`;
+  }
+  if(scope==="quarter"){
+    const q=Number(period[0]),startMonth=(q-1)*3+1,endMonth=q*3;
+    let startDay=1,startM=startMonth;
+    if(year===2022&&q===3){startDay=7;startM=8}
+    const endDay=(year===2026&&q===2)?30:lastDayOfMonth(year,endMonth);
+    return `el ${startDay} de ${MONTHS[startM-1].toLocaleLowerCase("es")} y el ${endDay} de ${MONTHS[endMonth-1].toLocaleLowerCase("es")} de ${year}`;
+  }
+  if(scope==="month"){
+    const m=Number(period),startDay=(year===2022&&m===8)?7:1,endDay=(year===2026&&m===6)?30:lastDayOfMonth(year,m);
+    return `el ${startDay} y el ${endDay} de ${MONTHS[m-1].toLocaleLowerCase("es")} de ${year}`;
+  }
+  return "";
+}
+function reportShortPeriod(){
+  const scope=$("reportScope").value,year=Number($("reportYear").value),period=$("reportPeriod").value;
+  if(scope==="consolidated")return "7 de agosto de 2022 – 30 de junio de 2026";
+  if(scope==="year")return year===2022?`${year} – Desde el 7 de agosto`:year===2026?`${year} – Enero a junio`:String(year);
+  if(scope==="semester")return `${period==="1"?"Primer":"Segundo"} semestre de ${year}`;
+  if(scope==="quarter"){const qLabels={"1T":"Primer trimestre","2T":"Segundo trimestre","3T":"Tercer trimestre","4T":"Cuarto trimestre"};return `${qLabels[period]||period} de ${year}`;}
+  if(scope==="month")return `${MONTHS[Number(period)-1]} de ${year}`;
+  return "";
+}
+function reportBreakdown(rows){
+  const scope=$("reportScope").value;
+  const map=new Map();
+  rows.forEach(r=>{
+    let key,label,sort;
+    if(scope==="consolidated"){
+      key=String(r.ANO_GESTION);sort=r.ANO_GESTION;
+      label=r.ANO_GESTION===2022?"2022 – Desde el 7 de agosto":r.ANO_GESTION===2026?"2026 – Enero a junio":String(r.ANO_GESTION);
+    }else if(scope==="year"){
+      const qLabels={"1T":"Primer trimestre","2T":"Segundo trimestre","3T":"Tercer trimestre","4T":"Cuarto trimestre"};
+      key=`${r.ANO_GESTION}-${r.TRIMESTRE}`;sort=Number(r.TRIMESTRE[0]);label=qLabels[r.TRIMESTRE]||r.TRIMESTRE;
+    }else if(scope==="semester"||scope==="quarter"){
+      key=String(r.MES_NUMERO);sort=r.MES_NUMERO;label=r.MES;
+    }else{
+      key=reportShortPeriod();sort=1;label=reportShortPeriod();
+    }
+    if(!map.has(key))map.set(key,{label,sort,total:0});
+    map.get(key).total++;
+  });
+  return [...map.values()].sort((a,b)=>a.sort-b.sort);
+}
+function reportStateTable(rows,tableNumber){
+  const c=stateCounts(rows),total=rows.length;
+  return `<div class="report-table-title">Tabla ${tableNumber}. Estado de los registros documentales gestionados</div>
+  <table class="report-table"><caption class="sr-only">Estado de los registros documentales gestionados</caption><thead><tr><th scope="col">Tipo de gestión</th><th scope="col" class="num">Total</th><th scope="col" class="num">Participación</th></tr></thead>
+  <tbody>${STATES.map(function(s){return `<tr><th scope="row">${STATE_TERMS[s].short}</th><td class="num">${fmtInt.format(c[s])}</td><td class="num">${fmtPct(pct(c[s],total))}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td><td class="num">${fmtInt.format(total)}</td><td class="num">100,0 %</td></tr></tfoot></table>
+  <div class="report-source">Fuente: Elaboración propia con insumos de SIG MIPG.</div>`;
+}
+function reportTypeTable(rows,tableNumber){
+  const data=aggregateBy(rows,"TIPO_DOCUMENTO_NORMALIZADO");
+  return `<div class="report-table-title">Tabla ${tableNumber}. Distribución por tipo documental</div>
+  <table class="report-table"><caption class="sr-only">Distribución por tipo documental</caption><thead><tr><th scope="col">Tipo documental</th><th scope="col" class="num">Total</th><th scope="col" class="num">Participación</th></tr></thead>
+  <tbody>${data.map(function(d){return `<tr><th scope="row">${esc(d.name)}</th><td class="num">${fmtInt.format(d.total)}</td><td class="num">${fmtPct(pct(d.total,rows.length))}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td><td class="num">${fmtInt.format(rows.length)}</td><td class="num">100,0 %</td></tr></tfoot></table>
+  <div class="report-source">Fuente: Elaboración propia con insumos de SIG MIPG.</div>`;
+}
+function reportProcessTable(rows,tableNumber){
+  const data=aggregateBy(rows,"PROCESO").slice(0,10),shown=data.reduce(function(a,d){return a+d.total},0);
+  return `<div class="report-table-title">Tabla ${tableNumber}. Procesos con mayor gestión documental</div>
+  <table class="report-table"><caption class="sr-only">Procesos con mayor gestión documental</caption><thead><tr><th scope="col">Proceso</th><th scope="col" class="num">Total</th><th scope="col" class="num">Participación</th></tr></thead>
+  <tbody>${data.map(function(d){return `<tr><th scope="row">${esc(d.name)}</th><td class="num">${fmtInt.format(d.total)}</td><td class="num">${fmtPct(pct(d.total,rows.length))}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Subtotal procesos relacionados</td><td class="num">${fmtInt.format(shown)}</td><td class="num">${fmtPct(pct(shown,rows.length))}</td></tr></tfoot></table>
+  <div class="report-source">Fuente: Elaboración propia con insumos de SIG MIPG.</div>`;
+}
+function buildPeriodTable(rows,breakdown,tableNumber){
+  return `<div class="report-table-title">Tabla ${tableNumber}. Registros documentales gestionados por período</div>
+  <table class="report-table"><caption class="sr-only">Registros documentales gestionados por período</caption><thead><tr><th scope="col">Período</th><th scope="col" class="num">Registros gestionados</th></tr></thead>
+  <tbody>${breakdown.map(function(d){return `<tr><th scope="row">${esc(d.label)}</th><td class="num">${fmtInt.format(d.total)}</td></tr>`}).join("")}</tbody>
+  <tfoot><tr><td>Total</td><td class="num">${fmtInt.format(rows.length)}</td></tr></tfoot></table>
+  <div class="report-source">Fuente: Elaboración propia con insumos de SIG MIPG.</div>`;
+}
+function generateReport(){
+  const rows=getReportRows(),total=rows.length,processFilter=$("reportProcess").value,scope=$("reportScope").value;
+  if(!total){
+    $("generatedReport").innerHTML=`<h3>Reglamentos, manuales de organización, procedimientos y demás documentos del Sistema de Gestión</h3><div class="report-empty">No existen registros para ${esc(reportShortPeriod())}${processFilter?` en el proceso ${esc(processFilter)}`:""}. Selecciona otro período o proceso.</div>`;
+    return;
+  }
+  const c=stateCounts(rows),breakdown=reportBreakdown(rows),types=aggregateBy(rows,"TIPO_DOCUMENTO_NORMALIZADO"),processes=aggregateBy(rows,"PROCESO");
+  const rankedStates=STATES.map(function(s){return {name:s,value:c[s]}}).sort(function(a,b){return b.value-a.value});
+  const peak=breakdown.reduce(function(a,b){return b.total>a.total?b:a},breakdown[0]);
+  const topTypes=types.slice(0,3),topProcesses=processes.slice(0,8);
+  const typeNames=topTypes.map(function(d){return `${d.name} (${fmtInt.format(d.total)})`}).join(", ");
+  const processNames=topProcesses.map(function(d){return d.name}).join(", ");
+  let tableNumber=1,periodTable="";
+  if(scope!=="month"){periodTable=buildPeriodTable(rows,breakdown,tableNumber++);}
+  const stateTable=reportStateTable(rows,tableNumber++),typeTable=reportTypeTable(rows,tableNumber++),processTable=reportProcessTable(rows,tableNumber++);
+  const processIntro=processFilter?` para el proceso <strong>${esc(processFilter)}</strong>`:"";
+  const periodAnalysis=scope!=="month"&&breakdown.length>1?`El mayor volumen se presentó en <strong>${esc(peak.label)}</strong>, con ${fmtInt.format(peak.total)} registros, equivalentes al ${fmtPct(pct(peak.total,total))} del total analizado.`:`Durante el período seleccionado se gestionaron ${fmtInt.format(total)} registros documentales.`;
+  $("generatedReport").innerHTML=`
+    <h3>Reglamentos, manuales de organización, procedimientos y demás documentos del Sistema de Gestión</h3>
+    <p class="report-period">Período analizado: ${esc(reportShortPeriod())}${processFilter?` · Proceso: ${esc(processFilter)}`:""}.</p>
+    <p>Durante el período comprendido entre ${formalReportPeriod()}, la Agencia Nacional de Seguridad Vial adelantó actividades de creación, actualización, eliminación y depuración de los documentos que soportan el Sistema de Gestión de la Entidad, en el marco del ciclo de mejora continua y en articulación con los lineamientos del Modelo Integrado de Planeación y Gestión – MIPG.</p>
+    <p>Las acciones realizadas incorporaron ajustes derivados de la planeación institucional, la normatividad aplicable, la gestión de los procesos, los resultados de auditorías, los planes de mejoramiento y las necesidades operativas, con el propósito de fortalecer el cumplimiento normativo, la estandarización de las actividades y el desempeño organizacional.</p>
+    <p>Como resultado de esta gestión${processIntro}, se consolidaron <strong>${fmtInt.format(total)} registros documentales</strong>, correspondientes a diferentes tipos documentales y modalidades de gestión.</p>
+    ${periodTable}<p>${periodAnalysis}</p>
+    <p>La gestión documental comprendió ${fmtInt.format(processes.length)} procesos institucionales. ${topProcesses.length?`La mayor concentración se observó en ${esc(processNames)}, lo cual refleja la relación directa entre la actualización documental y las necesidades estratégicas, misionales, de apoyo y de evaluación de la Entidad.`:""}</p>
+    <p>A continuación, se presenta la distribución de los registros creados, modificados y eliminados durante el período seleccionado.</p>
+    ${stateTable}
+    <p>La mayor participación correspondió a <strong>${STATE_TERMS[rankedStates[0].name].noun}</strong>, con ${fmtInt.format(rankedStates[0].value)} registros (${fmtPct(pct(rankedStates[0].value,total))}), seguida por ${STATE_TERMS[rankedStates[1].name].noun} con ${fmtInt.format(rankedStates[1].value)} registros.</p>
+    ${typeTable}
+    <p>La distribución por tipología evidencia una mayor participación de ${esc(typeNames)}, asociada principalmente a la estandarización de actividades, la actualización de lineamientos y la mejora de los controles institucionales.</p>
+    ${processTable}
+    <p>El detalle de los registros gestionados, incluyendo código, nombre, versión, fecha de gestión, proceso, tipo documental, archivo fuente y fila de origen, puede consultarse en la sección <strong>Consulta detallada y trazabilidad</strong> del presente visualizador.</p>
+    <p>La información relacionada con los reglamentos internos, manuales y demás documentos del Sistema de Gestión se administra con control de versiones y trazabilidad en el aplicativo SIG MIPG, herramienta oficial que soporta el Sistema de Gestión de la Agencia Nacional de Seguridad Vial.</p>
+    <div class="report-highlight"><strong>Resultado del período:</strong> ${fmtInt.format(total)} registros gestionados — ${fmtInt.format(c.Creado)} creados, ${fmtInt.format(c.Modificado)} modificados y ${fmtInt.format(c.Eliminado)} eliminados.</div>
+    <div class="report-footnote">Informe generado automáticamente desde la dataset sintético de demostración. Fecha de corte de la fuente: 30 de junio de 2026.</div>`;
+}
+function copyGeneratedReport(){
+  const text=$("generatedReport").innerText;
+  function ok(){showToast("El texto del informe fue copiado.",false)}
+  function fail(){showToast("No fue posible copiar el texto. Utiliza la selección manual.",true)}
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(ok).catch(fail)}
+  else{try{const ta=document.createElement("textarea");ta.value=text;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();const copied=document.execCommand("copy");ta.remove();copied?ok():fail()}catch(e){fail()}}
+}
+// 10. Impresión
+function setPageStyle(css){let style=$("dynamicPrintPage");if(!style){style=document.createElement("style");style.id="dynamicPrintPage";document.head.appendChild(style)}style.textContent=css}
+function cleanupPrintMode(){document.body.classList.remove("print-report-only");const style=$("dynamicPrintPage");if(style)style.remove()}
+function printGeneratedReport(){document.body.classList.add("print-report-only");setPageStyle("@page{size:letter portrait;margin:12mm 14mm}");window.print()}
+function printDashboard(){document.body.classList.remove("print-report-only");setPageStyle("@page{size:letter landscape;margin:10mm}");window.print()}
+window.addEventListener("afterprint",cleanupPrintMode);
+if(window.matchMedia){const printMedia=window.matchMedia("print");if(printMedia.addEventListener)printMedia.addEventListener("change",function(e){if(!e.matches)cleanupPrintMode()})}
+
+function renderAll(){
+  renderChips();renderKpis();renderStackedChart();renderLegend();renderDonut();renderNarrative();renderTimeChart();
+  renderAnnualTable();renderProcesses();renderDocTypes();renderDetailTable();renderSources();
+}
+// 11. Accesibilidad y eventos
+function bindEvents(){
+  filterIds.filter(function(id){return id!=="fSearch"}).forEach(function(id){$(id).addEventListener("change",applyFilters)});
+  $("fSearch").addEventListener("input",debounce(applyFilters,225));
+  $("clearFilters").addEventListener("click",function(){filterIds.forEach(function(id){$(id).value=""});applyFilters()});
+  $("printBtn").addEventListener("click",printDashboard);$("exportBtn").addEventListener("click",exportCsv);$("exportBtnTop").addEventListener("click",exportCsv);
+  $("pageSize").addEventListener("change",function(e){pageSize=Number(e.target.value);page=1;renderDetailTable()});
+  $("prevPage").addEventListener("click",function(){if(page>1){page--;renderDetailTable()}});
+  $("nextPage").addEventListener("click",function(){const pages=Math.ceil(filtered.length/pageSize);if(page<pages){page++;renderDetailTable()}});
+  $("timeGranularity").addEventListener("click",function(e){const b=e.target.closest("button[data-mode]");if(!b)return;timeMode=b.dataset.mode;
+    Array.from($("timeGranularity").querySelectorAll("button")).forEach(function(x){x.classList.toggle("active",x===b)});renderTimeChart()});
+  $("reportScope").addEventListener("change",updateReportPeriodOptions);$("reportYear").addEventListener("change",updateReportPeriodOptions);
+  $("reportPeriod").addEventListener("change",generateReport);$("reportProcess").addEventListener("change",generateReport);
+  $("copyReportBtn").addEventListener("click",copyGeneratedReport);$("printReportBtn").addEventListener("click",printGeneratedReport);
+  $("detailTable").addEventListener("click",function(e){
+    const d=e.target.closest("[data-detail]");if(d){const row=$("detail-"+d.dataset.detail),hidden=row.classList.toggle("hide");d.textContent=hidden?"+":"−";d.setAttribute("aria-expanded",String(!hidden));d.setAttribute("aria-label",(hidden?"Ver":"Ocultar")+" detalle del registro "+d.dataset.detail);return}
+    const sort=e.target.closest("[data-sort]");if(sort){const key=sort.dataset.sort;if(sortState.key===key)sortState.dir=sortState.dir==="asc"?"desc":"asc";else sortState={key:key,dir:"asc"};renderDetailTable()}
+  });
+}
+// 12. Inicialización
+
+/* ===== Navegación persistente v4.2 ===== */
+function initPersistentNavigation(){
+  const nav=document.querySelector(".nav");
+  const spacer=$("navSpacer");
+  if(!nav||!spacer)return;
+
+  let triggerPoint=nav.offsetTop;
+
+  function setFixedState(shouldFix){
+    if(shouldFix){
+      spacer.style.height=nav.offsetHeight+"px";
+      spacer.classList.add("is-active");
+      nav.classList.add("is-fixed");
+    }else{
+      nav.classList.remove("is-fixed");
+      spacer.classList.remove("is-active");
+      spacer.style.height="0px";
+    }
+  }
+
+  function updateNavigation(){
+    setFixedState(window.pageYOffset>=triggerPoint);
+  }
+
+  function recalculateNavigation(){
+    const wasFixed=nav.classList.contains("is-fixed");
+    if(wasFixed)setFixedState(false);
+    triggerPoint=nav.offsetTop;
+    updateNavigation();
+  }
+
+  window.addEventListener("scroll",updateNavigation,{passive:true});
+  window.addEventListener("resize",recalculateNavigation);
+  updateNavigation();
+}
+
+function init(){
+  try{
+    if(!supportsEssentialFeatures())throw new Error("Navegador no compatible");
+    $("footerTotal").textContent=fmtInt.format(DATA_ANALISIS.length);$("sourceCount").textContent=fmtInt.format(SOURCE_CONTROL_ANALISIS.length);initFilters();initReportControls();currentStats=buildStats(filtered);bindEvents();initPersistentNavigation();renderAll();generateReport();
+  }catch(error){showAppError(error)}
+}
+window.addEventListener("error",function(event){showAppError(event.error||event.message)});
+document.addEventListener("DOMContentLoaded",init);
+</script>
+</body>
+</html>
